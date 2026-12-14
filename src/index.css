@@ -1,0 +1,699 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Archivo', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --accent-rgb: 255, 107, 139;
+    --accent2-rgb: 251, 191, 36;
+
+    --bg-void: #070608;
+    --bg-card: #0d0b10;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-void);
+    color: #f5f2ef;
+    scroll-behavior: smooth;
+    scroll-padding-top: 84px;
+  }
+
+  body {
+    background-color: var(--bg-void);
+    overflow-x: hidden;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* TYPE SYSTEM — Archivo (expanded display), DM Sans (text),           */
+/* IBM Plex Mono (technical micro-labels)                               */
+/* ------------------------------------------------------------------ */
+
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: 'wdth' 116, 'wght' 640;
+  letter-spacing: -0.034em;
+}
+
+.font-editorial {
+  font-family: var(--font-display);
+  font-variation-settings: 'wdth' 108, 'wght' 560;
+  letter-spacing: -0.022em;
+}
+
+.font-tech {
+  font-family: var(--font-mono);
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: 0.02em;
+}
+
+.text-stroke-subtle {
+  -webkit-text-stroke: 1px rgba(245, 242, 239, 0.1);
+  color: transparent;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #070608;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2128;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--accent-rgb));
+}
+
+@layer components {
+
+/* ================================================================== */
+/* CURSOR-TRACKING GLOW ENGINE                                         */
+/* One radial gradient is anchored to the GRID, not to each card, so    */
+/* every border the cursor passes lights up as one continuous field.    */
+/* ================================================================== */
+
+.bento-grid {
+  --mx: 50%;
+  --my: 50%;
+  --gw: 100%;
+  --gh: 100%;
+  --glow-alpha: 0;
+  --glow-size: 520px;
+  --surface: 1;
+  position: relative;
+  display: grid;
+  gap: 12px;
+}
+
+.bento-card {
+  --cx: 0px;
+  --cy: 0px;
+  --glow: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.014) 38%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    var(--bg-card);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 30px 60px -34px rgba(0, 0, 0, 0.85);
+}
+
+/* Border spotlight — masked to a 1px ring */
+.bento-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    radial-gradient(
+      150px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(255, 255, 255, 0) 72%
+    ),
+    radial-gradient(
+      var(--glow-size) circle at var(--mx) var(--my),
+      rgba(var(--accent-rgb), 0.95) 0%,
+      rgba(var(--accent2-rgb), 0.42) 34%,
+      rgba(var(--accent-rgb), 0) 70%
+    );
+  background-size: var(--gw) var(--gh);
+  background-position: calc(-1px - var(--cx)) calc(-1px - var(--cy));
+  background-repeat: no-repeat;
+  opacity: var(--glow-alpha);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* Inner halo — a soft band just inside the lit border for depth */
+.bento-card__halo {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 8px;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    var(--glow-size) circle at var(--mx) var(--my),
+    rgba(var(--accent-rgb), 0.3) 0%,
+    rgba(var(--accent2-rgb), 0.13) 34%,
+    rgba(var(--accent-rgb), 0) 70%
+  );
+  background-size: var(--gw) var(--gh);
+  background-position: calc(-1px - var(--cx)) calc(-1px - var(--cy));
+  background-repeat: no-repeat;
+  opacity: var(--glow-alpha);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+/* Surface spotlight — soft inner light on every card the cursor nears */
+.bento-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      240px circle at var(--mx) var(--my),
+      rgba(255, 255, 255, 0.055) 0%,
+      rgba(255, 255, 255, 0) 70%
+    ),
+    radial-gradient(
+      var(--glow-size) circle at var(--mx) var(--my),
+      rgba(var(--accent-rgb), 0.17) 0%,
+      rgba(var(--accent-rgb), 0.06) 38%,
+      rgba(var(--accent-rgb), 0) 70%
+    );
+  background-size: var(--gw) var(--gh);
+  background-position: calc(-1px - var(--cx)) calc(-1px - var(--cy));
+  background-repeat: no-repeat;
+  opacity: calc(var(--glow-alpha) * var(--surface));
+}
+
+.bento-card__inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Icon chip — brightens with the card's proximity intensity (--glow) */
+.icon-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 8px;
+  color: rgb(var(--accent-rgb));
+  border: 1px solid rgba(var(--accent-rgb), calc(0.22 + 0.55 * var(--glow)));
+  background: rgba(var(--accent-rgb), calc(0.08 + 0.2 * var(--glow)));
+}
+
+/* Auto-tour ghost cursor */
+.glow-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* ================================================================== */
+/* CONNECTION BEAMS                                                    */
+/* Dash heads are time-aligned across layers via matched keyframes so  */
+/* a white-hot core leads a tinted comet tail along every path.         */
+/* ================================================================== */
+
+.beam-path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.beam-flow {
+  stroke-dasharray: 2 8;
+  animation: beam-flow 1.6s linear infinite;
+}
+
+.beam-core {
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-dasharray: 6 200;
+  stroke-dashoffset: 6;
+  animation: beam-core 3.6s linear infinite;
+}
+
+.beam-mid {
+  stroke-width: 2.8;
+  stroke-dasharray: 18 200;
+  stroke-dashoffset: 18;
+  opacity: 0.85;
+  animation: beam-mid 3.6s linear infinite;
+}
+
+.beam-tail {
+  stroke-width: 5.5;
+  stroke-dasharray: 38 200;
+  stroke-dashoffset: 38;
+  opacity: 0.3;
+  filter: blur(2.5px);
+  animation: beam-tail 3.6s linear infinite;
+}
+
+@keyframes beam-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@keyframes beam-core {
+  0% {
+    stroke-dashoffset: 6;
+  }
+  41.22%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes beam-mid {
+  0% {
+    stroke-dashoffset: 18;
+  }
+  45.89%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes beam-tail {
+  0% {
+    stroke-dashoffset: 38;
+  }
+  53.67%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+.tile-arrive {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tile-arrive 3.6s linear infinite;
+}
+@keyframes tile-arrive {
+  0%,
+  35% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  39.5% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+
+.hub-emit {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hub-emit 3.6s linear infinite;
+}
+@keyframes hub-emit {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.94);
+  }
+  16%,
+  100% {
+    opacity: 0;
+    transform: scale(1.26);
+  }
+}
+
+.spin-slow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 20s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ================================================================== */
+/* HOLOGRAPHIC FOIL PASSES (CSS-only diffraction)                      */
+/* ================================================================== */
+
+.holo-pass {
+  --px: 50%;
+  --py: 50%;
+  --bx: 50%;
+  --by: 50%;
+  --rx: 0deg;
+  --ry: 0deg;
+  --holo: 0.4;
+  position: relative;
+  border-radius: 14px;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  box-shadow:
+    0 24px 44px -20px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(255, 255, 255, 0.09) inset;
+}
+
+.holo-pass.is-live {
+  transition: transform 0.14s linear;
+}
+
+.holo-pass__foil {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 14%,
+    rgba(255, 107, 139, 0.95) 29%,
+    rgba(251, 191, 36, 0.95) 38%,
+    rgba(99, 230, 226, 0.95) 47%,
+    rgba(139, 124, 255, 0.95) 56%,
+    rgba(52, 211, 153, 0.9) 64%,
+    transparent 80%
+  );
+  background-size: 280% 280%;
+  background-position: var(--bx) var(--by);
+  mix-blend-mode: screen;
+  opacity: calc(0.2 + 0.62 * var(--holo));
+}
+
+.holo-pass__spark {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      farthest-corner circle at var(--px) var(--py),
+      rgba(255, 255, 255, 0.7) 0%,
+      rgba(255, 255, 255, 0.22) 24%,
+      transparent 58%
+    ),
+    repeating-linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 5px,
+      rgba(255, 255, 255, 0.13) 5px,
+      rgba(255, 255, 255, 0.13) 6px
+    );
+  mix-blend-mode: overlay;
+  opacity: calc(0.3 + 0.7 * var(--holo));
+}
+
+.holo-pass__sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.3) 50%,
+    transparent 62%
+  );
+  background-size: 260% 100%;
+  mix-blend-mode: screen;
+  animation: holo-sheen 4.6s ease-in-out infinite;
+}
+@keyframes holo-sheen {
+  0%,
+  30% {
+    background-position: 130% 0;
+  }
+  75%,
+  100% {
+    background-position: -30% 0;
+  }
+}
+
+/* ================================================================== */
+/* PRESENCE CURSORS                                                    */
+/* ================================================================== */
+
+.cursor-runner {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.cursor-runner--a {
+  animation: cursor-a 9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.cursor-runner--b {
+  animation: cursor-b 11s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation-delay: -3.4s;
+}
+.cursor-runner--c {
+  animation: cursor-c 12.5s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  animation-delay: -6.2s;
+}
+
+.cursor-trail--a {
+  animation-delay: 0.09s;
+}
+.cursor-trail--b {
+  animation-delay: -3.31s;
+}
+.cursor-trail--c {
+  animation-delay: -6.11s;
+}
+
+@keyframes cursor-a {
+  0%,
+  100% {
+    transform: translate3d(7%, 14%, 0);
+  }
+  24% {
+    transform: translate3d(58%, 26%, 0);
+  }
+  50% {
+    transform: translate3d(66%, 62%, 0);
+  }
+  76% {
+    transform: translate3d(24%, 56%, 0);
+  }
+}
+@keyframes cursor-b {
+  0%,
+  100% {
+    transform: translate3d(62%, 70%, 0);
+  }
+  28% {
+    transform: translate3d(22%, 74%, 0);
+  }
+  55% {
+    transform: translate3d(12%, 34%, 0);
+  }
+  80% {
+    transform: translate3d(54%, 16%, 0);
+  }
+}
+@keyframes cursor-c {
+  0%,
+  100% {
+    transform: translate3d(40%, 8%, 0);
+  }
+  30% {
+    transform: translate3d(70%, 40%, 0);
+  }
+  60% {
+    transform: translate3d(36%, 78%, 0);
+  }
+  85% {
+    transform: translate3d(8%, 46%, 0);
+  }
+}
+
+/* ================================================================== */
+/* MICRO-INTERACTION UTILITIES                                         */
+/* ================================================================== */
+
+.caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.14em;
+  background: rgb(var(--accent-rgb));
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+.shimmer-text {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(255, 255, 255, 0.35) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.ping-dot {
+  animation: ping-dot 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes ping-dot {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.8;
+  }
+  70%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.proximity-card {
+  animation: proximity 3.4s ease-in-out infinite;
+}
+@keyframes proximity {
+  0%,
+  100% {
+    border-color: rgba(255, 255, 255, 0.1);
+    background-color: rgba(255, 255, 255, 0.02);
+  }
+  50% {
+    border-color: rgba(var(--accent-rgb), 0.9);
+    background-color: rgba(var(--accent-rgb), 0.13);
+  }
+}
+
+.proximity-cursor {
+  animation: proximity-cursor 3.4s ease-in-out infinite;
+}
+@keyframes proximity-cursor {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(34px, 6px, 0);
+  }
+}
+
+/* Range input styling for the spotlight tuner */
+input[type='range'].glow-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+input[type='range'].glow-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: rgb(var(--accent-rgb));
+  border: 2px solid #0d0b10;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+input[type='range'].glow-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: rgb(var(--accent-rgb));
+  border: 2px solid #0d0b10;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+
+/* ================================================================== */
+/* REDUCED MOTION                                                      */
+/* ================================================================== */
+
+.rm .beam-core,
+.rm .beam-mid,
+.rm .beam-tail,
+.rm .beam-flow,
+.rm .tile-arrive,
+.rm .hub-emit,
+.rm .spin-slow,
+.rm .cursor-runner,
+.rm .holo-pass__sheen,
+.rm .shimmer-text,
+.rm .ping-dot,
+.rm .proximity-card,
+.rm .proximity-cursor {
+  animation: none !important;
+}
+
+.rm .beam-core {
+  stroke-dashoffset: -46;
+}
+.rm .beam-mid {
+  stroke-dashoffset: -46;
+}
+.rm .beam-tail {
+  stroke-dashoffset: -46;
+}
+.rm .cursor-runner--a {
+  transform: translate3d(22%, 30%, 0);
+}
+.rm .cursor-runner--b {
+  transform: translate3d(60%, 58%, 0);
+}
+.rm .cursor-runner--c {
+  transform: translate3d(44%, 12%, 0);
+}
+.rm .proximity-card {
+  border-color: rgba(var(--accent-rgb), 0.7);
+  background-color: rgba(var(--accent-rgb), 0.1);
+}
+.rm .proximity-cursor {
+  transform: translate3d(26px, 4px, 0);
+}
+
+} /* end @layer components */
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.12s !important;
+    scroll-behavior: auto !important;
+  }
+}
